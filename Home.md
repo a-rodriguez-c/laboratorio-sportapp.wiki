@@ -3,10 +3,10 @@
 | Integrante | Email | Usuario de Github 
 |----------|----------|----------|
 | Javier Acevedo   | ja.acevedob1@uniandes.edu.co  | Javier-andres-dev
-| John Anderson rodriguez | ja.rodriguezc12@uniandes.edu.co  | Javier-andres-dev
+| John Anderson rodriguez | ja.rodriguezc12@uniandes.edu.co  | a-rodriguez-c
 | Yojan Stiben Hungria   | ys.hungria@uniandes.edu.co  | yshungria-uniandes
-| Javier Acevedo   | ja.riverara12@uniandes.edu.co  | Rivand-Jey
-
+| Andrés Rivera   | ja.riverara12@uniandes.edu.co  | Rivand-Jey
+| juan david ardila cruz  | jd.ardila12@uniandes.edu.co  | 
 ***
 # Arquitectura Base 
 ### Vista de despliegue
