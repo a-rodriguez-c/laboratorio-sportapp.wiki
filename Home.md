@@ -3,9 +3,9 @@
 | Integrante | Email | Usuario de Github 
 |----------|----------|----------|
 | Javier Acevedo   | ja.acevedob1@uniandes.edu.co  | Javier-andres-dev
-| John Anderson rodriguez |   | Javier-andres-dev
-| Javier Acevedo   | ja.acevedob1@uniandes.edu.co  | Javier-andres-dev
-| Javier Acevedo   | ja.acevedob1@uniandes.edu.co  | Javier-andres-dev
+| John Anderson rodriguez | ja.rodriguezc12@uniandes.edu.co  | Javier-andres-dev
+| Yojan Stiben Hungria   | ys.hungria@uniandes.edu.co  | yshungria-uniandes
+| Javier Acevedo   | ja.riverara12@uniandes.edu.co  | Rivand-Jey
 
 ***
 # Arquitectura Base 
@@ -203,10 +203,36 @@ Intentamos simular hasta 10,000 usuarios simultáneos, pero no alcanzamos los 60
 ![WhatsApp Image 2024-02-25 at 8 51 58 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/9e828e3e-6508-445f-862a-e9bfa1dc59a9)
 
 ![WhatsApp Image 2024-02-25 at 7 58 53 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/1c2e8f98-7338-4541-a71e-e534763df3bc)
-Se desea que los tiempos de respuesta de nuestro sistema a los comandos y/o consultas ejecutadas no superen
-los 5 segundos.
 
 ![WhatsApp Image 2024-02-25 at 8 02 28 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/76446e50-835f-44d3-befe-360e0a9d972d)
 
 Video demostracion de experimento [Video de Experimento](https://www.loom.com/share/6f1ce9261e304df2a04282409c9db71e?sid=9d092253-5f3f-428b-9628-fdc898c56fb0) 
+
+
+
+## Conclusiones 
+
+### Confirmación de la hipótesis de diseño
+La hipótesis de diseño no fue confirmada, ya que el sistema no logró alcanzar los 600,000 eventos por segundo esperados bajo la carga simulada de 10,000 usuarios simultáneos. Porque nuestro sistema al menos en el laboratorio no está escalando como quisiéramos. También algunas fallas se han ido presentando en cuanto a conexión debido precisamente porque el sistema no escala, entonces ya vemos que el porcentaje de fallas se acerca al 10%, sin embargo, para no escalar tanto el porcentaje de fallas es bastante bajo y se logró ver en cada uno de los eventos que se iban generando.
+
+### Explicación de las decisiones de arquitectura favorables al resultado
+No se mencionan explícitamente decisiones de arquitectura que hayan contribuido a la confirmación de la hipótesis. Sin embargo, podrían haberse tomado medidas como la implementación de microservicios y la utilización de RabbitMQ para la comunicación asíncrona, que en teoría deberían haber favorecido la escalabilidad del sistema. Sin embargo, en este caso, parece que estas decisiones no fueron suficientes para alcanzar los objetivos de rendimiento.
+
+### Explicación de los resultados no favorables y cambios propuestos en el diseño
+Los resultados no favorables podrían deberse a limitaciones en la arquitectura del sistema o a factores externos como la capacidad de los recursos subyacentes (por ejemplo, la capacidad de procesamiento y memoria del hardware). Para mejorar el diseño y abordar estos problemas, podrían considerarse las siguientes modificaciones:
+
+### Optimización de los microservicios
+Revisar y optimizar el código de los microservicios para mejorar su eficiencia y rendimiento.
+Escalado horizontal: Implementar estrategias de escalado horizontal para distribuir la carga de trabajo entre múltiples instancias de los microservicios, lo que podría mejorar la capacidad del sistema para manejar cargas de trabajo más pesadas.
+
+### Mejora de la infraestructura subyacente
+Actualizar o mejorar la infraestructura subyacente, como aumentar la capacidad de procesamiento, la memoria o el ancho de banda de la red, para permitir un mejor rendimiento del sistema.
+
+### Optimización de RabbitMQ
+Revisar la configuración y la implementación de RabbitMQ para garantizar un rendimiento óptimo y minimizar la latencia en la comunicación entre los microservicios.
+
+### Pruebas adicionales y ajustes iterativos
+Realizar más pruebas bajo diferentes condiciones de carga y ajustar iterativamente el diseño y la configuración del sistema en función de los resultados obtenidos.
+
+
 
