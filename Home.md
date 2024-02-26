@@ -51,19 +51,21 @@ Validar la arquitectura de la solución propuesta sobre el [ASR-01](https://gith
 ## Pruebas y resultados 
 Para la validacion de la hipotesis de la arquitectura de microservicios realizada se implemento la herramienta Load Generator el cual es un sistema que se utiliza para simular la carga para realizar pruebas de rendimiento. 
 
-Se realizaron pruebas que fueron de 1 a 10.000 peticiones 
+Se realizaron pruebas que fueron de 1 a 10.000 peticiones y se lograron los siguientes resultados 
 
+1. Se deseaba que el MTBF (tiempo medio entre fallas) para una concurrencia de 10.000 usuarios sea inferior a 5 horas pero con las pruebas realizadas se pudo evidenciar que las fallas se estaban presentando cada 10 segundos aproximadamente.
 
+![WhatsApp Image 2024-02-25 at 8 52 10 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/ce1d9065-4c57-425f-82e5-650f7abc6f89)
 
 ![WhatsApp Image 2024-02-25 at 8 51 58 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/9e828e3e-6508-445f-862a-e9bfa1dc59a9)
 
 ![WhatsApp Image 2024-02-25 at 7 58 53 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/1c2e8f98-7338-4541-a71e-e534763df3bc)
-
+Se desea que los tiempos de respuesta de nuestro sistema a los comandos y/o consultas ejecutadas no superen
+los 5 segundos.
 
 ![WhatsApp Image 2024-02-25 at 8 02 28 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/76446e50-835f-44d3-befe-360e0a9d972d)
 
 
-![WhatsApp Image 2024-02-25 at 8 52 10 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/ce1d9065-4c57-425f-82e5-650f7abc6f89)
 
-[Video de Experimento](https://www.loom.com/share/6f1ce9261e304df2a04282409c9db71e?sid=9d092253-5f3f-428b-9628-fdc898c56fb0) 
+Video demostracion de experimento [Video de Experimento](https://www.loom.com/share/6f1ce9261e304df2a04282409c9db71e?sid=9d092253-5f3f-428b-9628-fdc898c56fb0) 
 
