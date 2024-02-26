@@ -49,31 +49,142 @@ Validar la arquitectura de la solución propuesta sobre el [ASR-01](https://gith
 # Documentacion 
 ### Componente Monitor 
 Se ha desarrollado y puesto en funcionamiento un componente que monitorea los mensajes emitidos por cada microservicio cada cinco segundos para evaluar su estado de salud.
-
-![image](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/9706a945-94be-4c57-8a3a-10d4c3266bd3)
-### Estado de los componentes a travez del ping realizado 
+``````
+`def monitor(micro):`
+    `while True:`
+        `try:`
+            `url_micro_seguridad = f'http://{micro}/ping'`
+            `response = requests.get(url_micro_seguridad)`
+            `print(f'{micro} {response.text}')`
+        `except requests.exceptions.RequestException as e:`
+            `print(f'{micro} no disponible')`
+        `time.sleep(5)`
+`def health_check(micros):`
+    `for micro in micros:`
+        `thread = threading.Thread(target=monitor, args=(micro,))`
+        `thread.daemon = True`
+        `thread.start()`
+``````
+### Estado de salud de los componentes a travez del ping realizado 
 
 ![WhatsApp Image 2024-02-25 at 10 03 19 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/9e5c8eda-9c18-4d74-bde7-f19f88383677)
 
 ### Componente  API Gateway
 Una API Gateway es el gestor que acepta todas las llamadas API y luego actúa como un proxy, recuperando recursos de las aplicaciones de back-end en nombre de la aplicación del cliente.
+``````
+app = Flask(__name__)
 
-![image](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/21679e96-6b45-454e-bfce-d3da38690656)
+# MONITOREO DE MICRO-SERVICIOS
+micros = ['localhost:8081', 'localhost:8082', 'localhost:8083', 'localhost:8084']
+# micros = ['micro-seguridad:5000', 'micro-naturales:5000', 'micro-notificaciones:5000', 'micro-usuarios:5000']
+health_check(micros)
 
+@app.route('/ping')
+def health_check():
+    return "ok"
+
+@app.route('/seguridad')
+def micro_seguridad():
+    try:
+        return requests.get('http://micro-seguridad:5000/').text
+    except requests.exceptions.RequestException as e:
+        return "micro-seguridad:5000 is down"
+
+@app.route('/naturales')
+def micro_naturales():
+    try:
+        return requests.get('http://micro-naturales:5000/').text
+    except requests.exceptions.RequestException as e:
+        return "micro-naturales:5000 is down"
+
+
+@app.route('/notificaciones')
+def micro_notificaciones():
+    try:
+        return requests.get('http://micro-notificaciones:5000/').text
+    except requests.exceptions.RequestException as e:
+        return "micro-notificaciones:5000 is down"
+@app.route('/usuarios')
+def micro_usuarios():
+    try:
+        return requests.get('http://micro-usuarios:5000/').text
+    except requests.exceptions.RequestException as e:
+        return "micro-usuarios:5000 is down"
+
+if __name__ == '__main__':
+    app.run(debug=True, host='0.0.0.0', port=5004)
+``````
 ### Implementacion de RabbitMQ
 Comunicación asíncrona utilizando RabbitMQ: Se ha implementado un sistema de comunicación asíncrona utilizando RabbitMQ, lo que permite la transmisión eficiente de mensajes entre los microservicios
 
 ![WhatsApp Image 2024-02-25 at 10 03 56 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/717def10-2b7a-49ce-b507-8871d4d1fcb5)
 ![WhatsApp Image 2024-02-25 at 10 04 48 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/9ae640c9-3133-4b13-b8a9-5244fe9cd156)
-````````
+
 ### Implementacion de los servicios 
 Se ha trabajado en el desarrollo de microservicios como parte del laboratorio de arquitectura.
 ![image](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/3b985dda-49fe-405e-8af4-3715757d59d4)
 
-### Componentes  Microservicios Eventos Naturales, Eventos seguridad, Notificaciones, Usuarios  
-![image](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/6a2ca499-a977-4250-86c1-7de864191320)
 
+### Componentes  Microservicios Eventos Naturales, Eventos seguridad, Notificaciones, Usuarios
+``````
+app = Flask(__name__)
 
+# Conexión a Redis
+cache = redis.Redis(host='redis', port=6379)
+# Función para establecer conexión con RabbitMQ
+def conectar_rabbitmq():
+    while True:
+        try:
+            connection = pika.BlockingConnection(pika.ConnectionParameters('rabbitmq'))
+            return connection
+        except pika.exceptions.AMQPConnectionError:
+            print("Error de conexión con RabbitMQ. Reintentando en 5 segundos...")
+            time.sleep(5)
+# Conexión a RabbitMQ
+connection = conectar_rabbitmq()
+channel = connection.channel()
+channel.exchange_declare(exchange='events', exchange_type='topic')
+@app.route('/eventos-naturales', methods=['POST'])
+def eventos_naturales():
+    data = request.get_json()
+    # Procesar el evento
+    event_data = {
+        'event_type': data['event_type'],
+        'location': data['location'],
+        'severity': data['severity'],
+    }
+    # Almacenar el evento en Redis
+    cache.rpush('eventos_naturales', json.dumps(event_data))
+    # Publicar el evento en RabbitMQ
+    channel.basic_publish(exchange='events', routing_key='naturales', body=json.dumps(event_data))
+    return jsonify({'message': 'Evento publicado'}), 200
+@app.route('/eventos-naturales', methods=['GET'])
+def get_eventos_naturales():
+    events = []
+    for event in cache.lrange('eventos_naturales', 0, -1):
+        events.append(json.loads(event.decode('utf-8')))
+    return jsonify(events), 200
+
+# Función para procesar eventos recibidos de RabbitMQ
+def callback(ch, method, properties, body):
+    event_data = json.loads(body)
+    # Procesar el evento recibido
+    print("Evento recibido:", event_data)
+# Configurar RabbitMQ para leer eventos
+channel.queue_declare(queue='eventos_naturales_queue')
+channel.queue_bind(exchange='events', queue='eventos_naturales_queue', routing_key='naturales')
+channel.basic_consume(queue='eventos_naturales_queue', on_message_callback=callback, auto_ack=True)
+@app.route('/', methods=['GET'])
+def index():
+    return 'Servicio de eventos naturales'
+
+@app.route('/ping', methods=['GET'])
+def ping():
+    return 'ok'
+
+if __name__ == '__main__':
+    app.run(debug=True, host='0.0.0.0')
+``````
 ***
 ## Pruebas y resultados 
 Para la validacion de la hipotesis de la arquitectura de microservicios realizada se implemento la herramienta Load Generator el cual es un sistema que se utiliza para simular la carga para realizar pruebas de rendimiento. 
