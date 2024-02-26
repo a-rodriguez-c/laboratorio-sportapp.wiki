@@ -1,4 +1,4 @@
-## Integrantes:
+# Integrantes:
 
 | Integrante | Email | Usuario de Github 
 |----------|----------|----------|
@@ -8,14 +8,14 @@
 | Javier Acevedo   | ja.acevedob1@uniandes.edu.co  | Javier-andres-dev
 
 ***
-## Arquitectura Base 
+# Arquitectura Base 
 ### Vista de despliegue
 ![image](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/7fbd305b-5e42-411a-840f-ee64caff846d)
 ### Razonamiento sobre las principales decisiones de arquitectura tomadas en este modelo
 Al tener un numero impar de servicios que se ejecuten en paralelo, estos estarán conectados con un validador el cual identifica potenciales fallas en el sistema. Al ser una funcionalidad tan crítica como lo es notificar al usuario con sobre su integridad física, este debe tener nodos de ejecución funcionado en paralelo para tener respaldo y entregar la información al usuario sin fallas. Se reduce el acoplamiento entre los componentes.
 
-
-## Experimento 
+***
+# Experimento 
 ### Propósito del experimento
 Validar la arquitectura de la solución propuesta sobre el [ASR-01](https://github.com/Javier-andres-dev/Arquitectura_Agil_Grupo23/issues/16) verificando que la disponibilidad del sistema se mantiene sobre los límites  stablecidos, enfocando el análisis sobre la decisión de utilizar una comunicación asíncrona y observando como esta decisión puede alterar los resultados esperados de disponibilidad sobre este diseño.
 ### Resultados esperados
@@ -46,16 +46,25 @@ Validar la arquitectura de la solución propuesta sobre el [ASR-01](https://gith
 | Usuario | Microservicios que recibe las notificaciones   | Flask
 
 ***
-## Documentacion 
-### Monitor 
-Este tiene la funcion de monitorear constantemente a cada uno de los servicios en el experimento,detectando su estado de salud, si estan arriba  o caido y ser mostrados en el log de la aplicacion 
+# Documentacion 
+### Componente Monitor 
+Este tiene la funcion de verificar constantemente a cada uno de los servicios en el experimento,detectando su estado de salud, si estan arriba  o caido y ser mostrados en el log de la aplicacion 
 
 ![image](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/9706a945-94be-4c57-8a3a-10d4c3266bd3)
 
-### API Gateway
+### Componente  API Gateway
 Una API Gateway es el gestor que acepta todas las llamadas API y luego actúa como un proxy, recuperando recursos de las aplicaciones de back-end en nombre de la aplicación del cliente.
 
 ![image](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/21679e96-6b45-454e-bfce-d3da38690656)
+
+### Componentes  Microservicios Eventos Naturales, Eventos seguridad, Notificaciones, Usuarios  
+
+![image](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/6a2ca499-a977-4250-86c1-7de864191320)
+
+### Implementacion de los servicios 
+
+![image](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/3b985dda-49fe-405e-8af4-3715757d59d4)
+
 
 
 ***
