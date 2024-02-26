@@ -45,9 +45,20 @@ Validar la arquitectura de la solución propuesta sobre el [ASR-01](https://gith
 | Monitor | Verifica la salud de cada componente   | Flask
 | Usuario | Microservicios que recibe las notificaciones   | Flask
 
-
+***
 ## Documentacion 
+### Monitor 
+Este tiene la funcion de monitorear constantemente a cada uno de los servicios en el experimento,detectando su estado de salud, si estan arriba  o caido y ser mostrados en el log de la aplicacion 
 
+![image](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/9706a945-94be-4c57-8a3a-10d4c3266bd3)
+
+### API Gateway
+Una API Gateway es el gestor que acepta todas las llamadas API y luego actúa como un proxy, recuperando recursos de las aplicaciones de back-end en nombre de la aplicación del cliente.
+
+![image](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/21679e96-6b45-454e-bfce-d3da38690656)
+
+
+***
 ## Pruebas y resultados 
 Para la validacion de la hipotesis de la arquitectura de microservicios realizada se implemento la herramienta Load Generator el cual es un sistema que se utiliza para simular la carga para realizar pruebas de rendimiento. 
 
@@ -64,8 +75,6 @@ Se desea que los tiempos de respuesta de nuestro sistema a los comandos y/o cons
 los 5 segundos.
 
 ![WhatsApp Image 2024-02-25 at 8 02 28 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/76446e50-835f-44d3-befe-360e0a9d972d)
-
-
 
 Video demostracion de experimento [Video de Experimento](https://www.loom.com/share/6f1ce9261e304df2a04282409c9db71e?sid=9d092253-5f3f-428b-9628-fdc898c56fb0) 
 
