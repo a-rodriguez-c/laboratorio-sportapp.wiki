@@ -14,6 +14,7 @@
 ### Razonamiento sobre las principales decisiones de arquitectura tomadas en este modelo
 Al tener un numero impar de servicios que se ejecuten en paralelo, estos estarán conectados con un validador el cual identifica potenciales fallas en el sistema. Al ser una funcionalidad tan crítica como lo es notificar al usuario con sobre su integridad física, este debe tener nodos de ejecución funcionado en paralelo para tener respaldo y entregar la información al usuario sin fallas. Se reduce el acoplamiento entre los componentes.
 
+
 ## Experimento 
 ### Propósito del experimento
 Validar la arquitectura de la solución propuesta sobre el [ASR-01](https://github.com/Javier-andres-dev/Arquitectura_Agil_Grupo23/issues/16) verificando que la disponibilidad del sistema se mantiene sobre los límites  stablecidos, enfocando el análisis sobre la decisión de utilizar una comunicación asíncrona y observando como esta decisión puede alterar los resultados esperados de disponibilidad sobre este diseño.
@@ -51,4 +52,18 @@ Validar la arquitectura de la solución propuesta sobre el [ASR-01](https://gith
 Para la validacion de la hipotesis de la arquitectura de microservicios realizada se implemento la herramienta Load Generator el cual es un sistema que se utiliza para simular la carga para realizar pruebas de rendimiento. 
 
 Se realizaron pruebas que fueron de 1 a 10.000 peticiones 
+
+
+
+![WhatsApp Image 2024-02-25 at 8 51 58 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/9e828e3e-6508-445f-862a-e9bfa1dc59a9)
+
+![WhatsApp Image 2024-02-25 at 7 58 53 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/1c2e8f98-7338-4541-a71e-e534763df3bc)
+
+
+![WhatsApp Image 2024-02-25 at 8 02 28 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/76446e50-835f-44d3-befe-360e0a9d972d)
+
+
+![WhatsApp Image 2024-02-25 at 8 52 10 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/ce1d9065-4c57-425f-82e5-650f7abc6f89)
+
+[Video de Experimento](https://www.loom.com/share/6f1ce9261e304df2a04282409c9db71e?sid=9d092253-5f3f-428b-9628-fdc898c56fb0) 
 
