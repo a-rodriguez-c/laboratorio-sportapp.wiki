@@ -205,10 +205,15 @@ Intentamos simular hasta 10,000 usuarios simultáneos, pero no alcanzamos los 60
 ![WhatsApp Image 2024-02-25 at 7 58 53 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/1c2e8f98-7338-4541-a71e-e534763df3bc)
 
 ![WhatsApp Image 2024-02-25 at 8 02 28 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/76446e50-835f-44d3-befe-360e0a9d972d)
+***
+### Video demostracion de experimento 
+[Video de Experimento](https://www.loom.com/share/6f1ce9261e304df2a04282409c9db71e?sid=9d092253-5f3f-428b-9628-fdc898c56fb0) 
 
-Video demostracion de experimento [Video de Experimento](https://www.loom.com/share/6f1ce9261e304df2a04282409c9db71e?sid=9d092253-5f3f-428b-9628-fdc898c56fb0) 
+### Documento 
 
+[Experimentacion -Semana 5.pptx](https://github.com/a-rodriguez-c/laboratorio-sportapp/files/14399409/Experimentacion.-Semana.5.pptx)
 
+***
 
 ## Conclusiones 
 
