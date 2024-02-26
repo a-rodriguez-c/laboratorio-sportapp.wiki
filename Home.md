@@ -44,6 +44,10 @@ Validar la arquitectura de la solución propuesta sobre el [ASR-01](https://gith
 | Notificaciones   | Recibe y envia las notificaciones a los usuarios | Flask
 | Monitor | Verifica la salud de cada componente   | Flask
 | Usuario | Microservicios que recibe las notificaciones   | Flask
+| RabbitMQ, | Broker de mensajería   | Erlang
+| Locust | Tests sobre varios endpoints simultaneamente y establecer la carga prevista sobre cada endpoint   | Python
+
+
 
 ***
 # Documentacion 
