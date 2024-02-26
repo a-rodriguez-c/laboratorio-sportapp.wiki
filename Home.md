@@ -48,7 +48,8 @@ Validar la arquitectura de la solución propuesta sobre el [ASR-01](https://gith
 ***
 # Documentacion 
 ### Componente Monitor 
-Este tiene la funcion de verificar constantemente a cada uno de los servicios en el experimento,detectando su estado de salud, si estan arriba  o caido y ser mostrados en el log de la aplicacion 
+Se ha desarrollado y puesto en funcionamiento un componente que monitorea los mensajes emitidos por cada microservicio cada cinco segundos para evaluar su estado de salud.
+
 ![image](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/9706a945-94be-4c57-8a3a-10d4c3266bd3)
 ### Estado de los componentes a travez del ping realizado 
 
@@ -59,14 +60,18 @@ Una API Gateway es el gestor que acepta todas las llamadas API y luego actúa co
 
 ![image](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/21679e96-6b45-454e-bfce-d3da38690656)
 
-### Componentes  Microservicios Eventos Naturales, Eventos seguridad, Notificaciones, Usuarios  
+### Implementacion de RabbitMQ
+Comunicación asíncrona utilizando RabbitMQ: Se ha implementado un sistema de comunicación asíncrona utilizando RabbitMQ, lo que permite la transmisión eficiente de mensajes entre los microservicios
 
-![image](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/6a2ca499-a977-4250-86c1-7de864191320)
-
+![WhatsApp Image 2024-02-25 at 10 03 56 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/717def10-2b7a-49ce-b507-8871d4d1fcb5)
+![WhatsApp Image 2024-02-25 at 10 04 48 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/9ae640c9-3133-4b13-b8a9-5244fe9cd156)
+````````
 ### Implementacion de los servicios 
-
+Se ha trabajado en el desarrollo de microservicios como parte del laboratorio de arquitectura.
 ![image](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/3b985dda-49fe-405e-8af4-3715757d59d4)
 
+### Componentes  Microservicios Eventos Naturales, Eventos seguridad, Notificaciones, Usuarios  
+![image](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/6a2ca499-a977-4250-86c1-7de864191320)
 
 
 ***
@@ -75,8 +80,13 @@ Para la validacion de la hipotesis de la arquitectura de microservicios realizad
 
 Se realizaron pruebas que fueron de 1 a 10.000 peticiones y se lograron los siguientes resultados 
 
-1. Se deseaba que el MTBF (tiempo medio entre fallas) para una concurrencia de 10.000 usuarios sea inferior a 5 horas pero con las pruebas realizadas se pudo evidenciar que las fallas se estaban presentando cada 10 segundos aproximadamente.
+### Desafíos de escalabilidad
+Se ha identificado un desafío en la escalabilidad del sistema, ya que no se lograron los resultados esperados en términos de rendimiento bajo cargas de trabajo elevadas.
 
+### Fallas de conexión
+Se han experimentado fallas de conexión debido a la capacidad limitada del sistema, lo que ha llevado a un porcentaje de fallos cercano al 10%.
+
+Intentamos simular hasta 10,000 usuarios simultáneos, pero no alcanzamos los 600,000 eventos por segundo que esperábamos. Lo cual indica que nuestro Sistema  no está escalando como esperábamos en el entorno de laboratorio.
 ![WhatsApp Image 2024-02-25 at 8 52 10 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/ce1d9065-4c57-425f-82e5-650f7abc6f89)
 
 ![WhatsApp Image 2024-02-25 at 8 51 58 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/9e828e3e-6508-445f-862a-e9bfa1dc59a9)
