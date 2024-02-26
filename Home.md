@@ -3,7 +3,7 @@
 | Integrante | Email | Usuario de Github 
 |----------|----------|----------|
 | Javier Acevedo   | ja.acevedob1@uniandes.edu.co  | Javier-andres-dev
-| Javier Acevedo   | ja.acevedob1@uniandes.edu.co  | Javier-andres-dev
+| John Anderson rodriguez |   | Javier-andres-dev
 | Javier Acevedo   | ja.acevedob1@uniandes.edu.co  | Javier-andres-dev
 | Javier Acevedo   | ja.acevedob1@uniandes.edu.co  | Javier-andres-dev
 
@@ -49,8 +49,10 @@ Validar la arquitectura de la solución propuesta sobre el [ASR-01](https://gith
 # Documentacion 
 ### Componente Monitor 
 Este tiene la funcion de verificar constantemente a cada uno de los servicios en el experimento,detectando su estado de salud, si estan arriba  o caido y ser mostrados en el log de la aplicacion 
-
 ![image](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/9706a945-94be-4c57-8a3a-10d4c3266bd3)
+### Estado de los componentes a travez del ping realizado 
+
+![WhatsApp Image 2024-02-25 at 10 03 19 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/9e5c8eda-9c18-4d74-bde7-f19f88383677)
 
 ### Componente  API Gateway
 Una API Gateway es el gestor que acepta todas las llamadas API y luego actúa como un proxy, recuperando recursos de las aplicaciones de back-end en nombre de la aplicación del cliente.
