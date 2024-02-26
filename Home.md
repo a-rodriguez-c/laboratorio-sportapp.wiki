@@ -16,7 +16,7 @@ Al tener un numero impar de servicios que se ejecuten en paralelo, estos estará
 
 ## Experimento 
 ### Propósito del experimento
-Validar la arquitectura de la solución propuesta sobre el ASR-01 verificando que la disponibilidad del sistema se mantiene sobre los límites  stablecidos, enfocando el análisis sobre la decisión de utilizar una comunicación asíncrona y observando como esta decisión puede alterar los resultados esperados de disponibilidad sobre este diseño.
+Validar la arquitectura de la solución propuesta sobre el [ASR-01](https://github.com/Javier-andres-dev/Arquitectura_Agil_Grupo23/issues/16) verificando que la disponibilidad del sistema se mantiene sobre los límites  stablecidos, enfocando el análisis sobre la decisión de utilizar una comunicación asíncrona y observando como esta decisión puede alterar los resultados esperados de disponibilidad sobre este diseño.
 ### Resultados esperados
 * Se espera que el diseño facilite la escalabilidad para ello el experimento debe mostrar cómo se puede escalar de forma horizontal los componentes diseñados.
 * Se requiere que la escalabilidad del sistema no altere la funcionalidad, por tanto, los resultados de los comandos y consultas deben ser los mismos antes y después de escalar cualquiera de los componentes.
@@ -35,8 +35,20 @@ Validar la arquitectura de la solución propuesta sobre el ASR-01 verificando qu
 * Modelo Funcional.
 * Se desea probar el diseño basado en microservicios como mayor punto de sensibilidad y la comunicación asíncrona con el uso del broker
 
+| Microservicio| Proposito| Tecnología Usada
+|----------|----------|----------|
+| API Gateway   | Gestiona la interaccion los eventos generados  | Flask
+| Eventos Naturales   | Recibe y envia las notificaciones naturales  | Flask
+| Eventos Seguridad| Recibe y envia las notificaciones seguridad | Flask
+| Notificaciones   | Recibe y envia las notificaciones a los usuarios | Flask
+| Monitor | Verifica la salud de cada componente   | Flask
+| Usuario | Microservicios que recibe las notificaciones   | Flask
+
+
 ## Documentacion 
 
-## Pruebas 
+## Pruebas y resultados 
+Para la validacion de la hipotesis de la arquitectura de microservicios realizada se implemento la herramienta Load Generator el cual es un sistema que se utiliza para simular la carga para realizar pruebas de rendimiento. 
 
-##  Resultados 
+Se realizaron pruebas que fueron de 1 a 10.000 peticiones 
+
