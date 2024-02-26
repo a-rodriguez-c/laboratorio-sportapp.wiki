@@ -6,7 +6,7 @@
 | John Anderson rodriguez | ja.rodriguezc12@uniandes.edu.co  | a-rodriguez-c
 | Yojan Stiben Hungria   | ys.hungria@uniandes.edu.co  | yshungria-uniandes
 | Andrés Rivera   | ja.riverara12@uniandes.edu.co  | Rivand-Jey
-| juan david ardila cruz  | jd.ardila12@uniandes.edu.co  | 
+| juan david ardila cruz  | jd.ardila12@uniandes.edu.co  | jdardila12
 ***
 # Arquitectura Base 
 ### Vista de despliegue
