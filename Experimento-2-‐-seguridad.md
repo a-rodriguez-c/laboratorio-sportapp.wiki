@@ -24,29 +24,30 @@ propague el daño causado por mismo.
 Validación de la limitación de intentos de acceso en SportApp
 
 ### Propósito del experimento:
-El propósito de este experimento es verificar la efectividad de la limitación de intentos de acceso en SportApp para los usuarios registrados. Se busca garantizar que el sistema limite correctamente la cantidad de intentos de acceso a las cuentas de usuario, evitando así el riesgo de descifrar contraseñas. Este experimento se enfocará en validar que la limitación de intentos de acceso ocurra de manera consistente en el 100% de los casos.
+Analizar el sistema anteriormente diseñado para observar el comportamiento de este cuando se le ha implementado un táctica de seguridad basa en tokens para el control de accesos y esta siendo expuesta a ataques tipo Tampering donde se alteran los mensajes que buscan escalar privilegios.
 
 ### Resultados esperados:
-1. Se espera que el sistema limite la cantidad de intentos de acceso para cada cuenta de usuario registrada.
-2. La limitación de intentos de acceso debe ocurrir de manera efectiva en el 100% de los casos.
-3. Los usuarios deben recibir una notificación o mensaje de error cuando alcancen el límite de intentos de acceso.
-4. El sistema debe mantener la integridad y la confidencialidad de las contraseñas y los datos de los usuarios durante el proceso de limitación de intentos de acceso.
-5. Se debe registrar adecuadamente cada intento de acceso, incluso aquellos que sean bloqueados debido a la limitación de intentos.
+1. El sistema debe resistirse a ataques obligando a los actores “Deportólogo” y “Deportista” a ser autenticados, identificados y autorizados para el uso de los recursos disponibles.
+2. Se espera que el actor que este realizando acciones indebidas sea identificado por el sistema.
+3. Se espera que los mensajes adulterados sean identificados por parte del sistema para tomar acción sobre la fuente que haya sido corrupta.
+4. Se requiere que haya registro del tráfico del sistema antes de la falla, que presenten las acciones de los
+usuarios para ser análizados posteriormente.
 ### Recursos requeridos
 * Flask (Python)
-* RabbitMQ (Broker)
 * Docker (Herramienta Despliegue)
 * Load Generator (Herramienta Análisis)
+* JSON Web Token (JWT)
+
 ### Elementos de arquitectura involucrados
-* ASR-01.
+* [HU1](https://github.com/a-rodriguez-c/laboratorio-sportapp/wiki/Historias-de-arquitectura-Sprint-2).
 * Vista Funcional
 * Modelo Funcional.
-* Se desea probar el diseño basado en microservicios como mayor punto de sensibilidad y la comunicación asíncrona con el uso del broker
+
 
 | Microservicio| Proposito| Tecnología Usada |
 |--------------|----------|------------------|
-| API Gateway  | Gestiona la interacción los eventos generados | Flask |
-| Eventos Naturales | Recibe y envía las notificaciones naturales | Flask |
+| API Gateway  | Se espera que disminuya la superficie de ataque de vulnerabilidades, Toda comunicación del sistema debe autenticarse por medio de este componente y su lógica, Debe validar la comunicación por medio del componente autenticador. | Flask - JWT - Auth0 |
+| Autenticador | Valida la identidad de los actores del sistema.   - Identifica intrusos o mensajes corruptos en el tráfico del sistema.  - Permite bloquear o revocar acceso de actores corruptos o intrusos en el sistema. | Flask - JWT - Auth0 |
 | Eventos Seguridad | Recibe y envía las notificaciones de seguridad | Flask |
 | Notificaciones | Recibe y envía las notificaciones a los usuarios | Flask |
 | Monitor | Verifica la salud de cada componente | Flask |
@@ -56,41 +57,125 @@ El propósito de este experimento es verificar la efectividad de la limitación 
 | Token | Proporciona y valida tokens de acceso para autenticación | Flask |
 ***
 # Documentacion 
-### Componente Monitor 
-Se ha desarrollado y puesto en funcionamiento un componente que monitorea los mensajes emitidos por cada microservicio cada cinco segundos para evaluar su estado de salud.
-``````
-`def monitor(micro):`
-    `while True:`
-        `try:`
-            `url_micro_seguridad = f'http://{micro}/ping'`
-            `response = requests.get(url_micro_seguridad)`
-            `print(f'{micro} {response.text}')`
-        `except requests.exceptions.RequestException as e:`
-            `print(f'{micro} no disponible')`
-        `time.sleep(5)`
-`def health_check(micros):`
-    `for micro in micros:`
-        `thread = threading.Thread(target=monitor, args=(micro,))`
-        `thread.daemon = True`
-        `thread.start()`
-``````
-### Estado de salud de los componentes a travez del ping realizado 
+### ApiGateway
 
-![WhatsApp Image 2024-02-25 at 10 03 19 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/9e5c8eda-9c18-4d74-bde7-f19f88383677)
-
-### Componente  API Gateway
-Una API Gateway es el gestor que acepta todas las llamadas API y luego actúa como un proxy, recuperando recursos de las aplicaciones de back-end en nombre de la aplicación del cliente.
+La API Gateway gestiona las llamadas API y luego actúa como un proxy, recuperando recursos de las aplicaciones de back-end en nombre de la aplicación del cliente.
 ``````
+dfrom flask import Flask, jsonify, request
+from flask_sqlalchemy import SQLAlchemy
+from flask_jwt_extended import create_access_token, JWTManager, decode_token
+import requests
+from logger import logger
+
 app = Flask(__name__)
+app.config['JWT_SECRET_KEY'] = "super-secret"
 
 # MONITOREO DE MICRO-SERVICIOS
 micros = ['localhost:8081', 'localhost:8082', 'localhost:8083', 'localhost:8084']
-# micros = ['micro-seguridad:5000', 'micro-naturales:5000', 'micro-notificaciones:5000', 'micro-usuarios:5000']
-health_check(micros)
+
+blacklist = set()
+ips_tries = {}
+
+
+def blacklisted(ip, reason):
+    if ip in blacklist:
+        if reason == 'excessive_tries':
+            logger.error(f'cliente IP: {ip} - bloqueado por exceso de intentos de acceso no autorizados')
+        if reason == 'escalation_privileges':
+            logger.error(f'cliente IP: {ip} - bloqueado por intento de escalación de privilegios')
+        return True
+    return False
+
+
+def excessive_tries(ip):
+    if ip in ips_tries:
+        ips_tries[ip] += 1
+    if ip not in ips_tries:
+        ips_tries[ip] = 1
+    if ips_tries[ip] > 5:
+        blacklist.add(ip)
+        logger.error(f'cliente IP: {ip} - bloqueado por exceso de intentos de acceso no autorizados')
+        return True
+    return False
+
+
+def get_user_role(username):
+    try:
+        resp = requests.get(f'http://127.0.0.1:5000/users/{username}')
+        if resp.status_code == 200:
+            user_json = resp.json()
+            return user_json['role']
+        else:
+            logger.error(f'Error al obtener el rol del usuario: {resp.status_code} - {resp.text}')
+            return None
+    except Exception as e:
+        logger.warning(f'Error al obtener el rol del usuario: {e}')
+        return None
+
+
+def middleware_authentication():
+    logger.info("middleware_authentication")
+    token = request.headers.get('Authorization')
+    ip_address = request.remote_addr
+
+    if blacklisted(ip_address, 'excessive_tries'):
+        return jsonify({"mensaje": "usuario no autorizado"}), 403
+
+    if token is None:
+        return jsonify({"mensaje": "usuario no identificado"}), 401
+    try:
+        token_decoded = decode_token(token[7:])
+
+        if token_decoded['role'] != 'admin' and token_decoded['role'] != 'user':
+            blacklist.add(ip_address)
+            return jsonify({"mensaje": "usuario no autorizado"}), 403
+
+    except Exception as e:
+        if e == 'Signature has expired':
+            return jsonify({"mensaje": "token expirado"}), 401
+
+        if excessive_tries(ip_address):
+            return jsonify({"mensaje": "usuario no autorizado"}), 403
+
+        logger.warning(f'cliente IP: {ip_address} - error al decodificar token: {e}')
+        return jsonify({"mensaje": "usuario no autorizado"}), 403
+
+
+def middleware_authorization():
+    logger.info("middleware_authorization")
+    token = request.headers.get('Authorization')
+    ip_address = request.remote_addr
+
+    try:
+        token_decoded = decode_token(token[7:])
+        role = get_user_role(token_decoded['user'])
+        if role is None:
+            logger.error(f'cliente IP: {ip_address} - error al obtener el rol del usuario')
+            return jsonify({"mensaje": "usuario no autorizado"}), 403
+
+        if role != token_decoded['role']:
+            if blacklisted(ip_address, 'escalation_privileges'):
+                return jsonify({"mensaje": "usuario no autorizado"}), 403
+
+            blacklist.add(ip_address)
+            logger.error(f'cliente IP: {ip_address} - bloqueado por intento de escalación de privilegios')
+            return jsonify({"mensaje": "usuario no autorizado"}), 403
+
+    except Exception as e:
+        if e == 'Signature has expired':
+            return jsonify({"mensaje": "token expirado"}), 401
+
+        logger.warning(f'cliente IP: {ip_address} - error al validar autorización de usuario: {e}')
+        return jsonify({"mensaje": "usuario no autorizado"}), 403
+
+
+app.before_request(middleware_authentication)
+app.before_request(middleware_authorization)
 
 @app.route('/ping')
 def health_check():
     return "ok"
+
 
 @app.route('/seguridad')
 def micro_seguridad():
@@ -98,6 +183,7 @@ def micro_seguridad():
         return requests.get('http://micro-seguridad:5000/').text
     except requests.exceptions.RequestException as e:
         return "micro-seguridad:5000 is down"
+
 
 @app.route('/naturales')
 def micro_naturales():
@@ -113,6 +199,8 @@ def micro_notificaciones():
         return requests.get('http://micro-notificaciones:5000/').text
     except requests.exceptions.RequestException as e:
         return "micro-notificaciones:5000 is down"
+
+
 @app.route('/usuarios')
 def micro_usuarios():
     try:
@@ -120,80 +208,12 @@ def micro_usuarios():
     except requests.exceptions.RequestException as e:
         return "micro-usuarios:5000 is down"
 
-if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5004)
-``````
-### Implementacion de RabbitMQ
-Comunicación asíncrona utilizando RabbitMQ: Se ha implementado un sistema de comunicación asíncrona utilizando RabbitMQ, lo que permite la transmisión eficiente de mensajes entre los microservicios
-
-![WhatsApp Image 2024-02-25 at 10 03 56 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/717def10-2b7a-49ce-b507-8871d4d1fcb5)
-![WhatsApp Image 2024-02-25 at 10 04 48 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/9ae640c9-3133-4b13-b8a9-5244fe9cd156)
-
-### Implementacion de los servicios 
-Se ha trabajado en el desarrollo de microservicios como parte del laboratorio de arquitectura.
-![image](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/3b985dda-49fe-405e-8af4-3715757d59d4)
-
-
-### Componentes  Microservicios Eventos Naturales, Eventos seguridad, Notificaciones, Usuarios
-``````
-app = Flask(__name__)
-
-# Conexión a Redis
-cache = redis.Redis(host='redis', port=6379)
-# Función para establecer conexión con RabbitMQ
-def conectar_rabbitmq():
-    while True:
-        try:
-            connection = pika.BlockingConnection(pika.ConnectionParameters('rabbitmq'))
-            return connection
-        except pika.exceptions.AMQPConnectionError:
-            print("Error de conexión con RabbitMQ. Reintentando en 5 segundos...")
-            time.sleep(5)
-# Conexión a RabbitMQ
-connection = conectar_rabbitmq()
-channel = connection.channel()
-channel.exchange_declare(exchange='events', exchange_type='topic')
-@app.route('/eventos-naturales', methods=['POST'])
-def eventos_naturales():
-    data = request.get_json()
-    # Procesar el evento
-    event_data = {
-        'event_type': data['event_type'],
-        'location': data['location'],
-        'severity': data['severity'],
-    }
-    # Almacenar el evento en Redis
-    cache.rpush('eventos_naturales', json.dumps(event_data))
-    # Publicar el evento en RabbitMQ
-    channel.basic_publish(exchange='events', routing_key='naturales', body=json.dumps(event_data))
-    return jsonify({'message': 'Evento publicado'}), 200
-@app.route('/eventos-naturales', methods=['GET'])
-def get_eventos_naturales():
-    events = []
-    for event in cache.lrange('eventos_naturales', 0, -1):
-        events.append(json.loads(event.decode('utf-8')))
-    return jsonify(events), 200
-
-# Función para procesar eventos recibidos de RabbitMQ
-def callback(ch, method, properties, body):
-    event_data = json.loads(body)
-    # Procesar el evento recibido
-    print("Evento recibido:", event_data)
-# Configurar RabbitMQ para leer eventos
-channel.queue_declare(queue='eventos_naturales_queue')
-channel.queue_bind(exchange='events', queue='eventos_naturales_queue', routing_key='naturales')
-channel.basic_consume(queue='eventos_naturales_queue', on_message_callback=callback, auto_ack=True)
-@app.route('/', methods=['GET'])
-def index():
-    return 'Servicio de eventos naturales'
-
-@app.route('/ping', methods=['GET'])
-def ping():
-    return 'ok'
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0')
+    jwt = JWTManager(app)
+    app.run(port=5004)
 ``````
+
 ***
 ## Pruebas y resultados 
 Para la validacion de la hipotesis de la arquitectura de microservicios realizada se implemento la herramienta Load Generator el cual es un sistema que se utiliza para simular la carga para realizar pruebas de rendimiento. 
@@ -252,7 +272,6 @@ Se presentan imágenes que evidencian usuarios bloqueados debido a fallos en el 
 4. **Necesidad de mantener la integridad del sistema**: Los resultados del experimento resaltan la importancia de mantener la integridad del sistema frente a posibles ataques. La detección y bloqueo de intentos de manipulación de tokens, incluso cuando estos tienen una firma válida, demuestra la robustez del sistema en la protección de la seguridad y la privacidad de los usuarios.
 
 5. **Recomendaciones para futuros diseños**: Basado en los resultados obtenidos, se pueden sugerir algunas recomendaciones para futuros diseños de sistemas de seguridad, como la implementación de capas adicionales de autenticación y autorización, así como la utilización de herramientas de análisis para evaluar continuamente la seguridad del sistema.
-
 
 
 
