@@ -266,8 +266,7 @@ Se presentan imágenes que evidencian usuarios bloqueados debido a fallos en el 
 
 ***
 ### Video demostracion de experimento 
-[https://www.youtube.com/watch?v=Wnk1_HzoCAw ](Video Demo)
-
+[Video Demo](https://www.youtube.com/watch?v=Wnk1_HzoCAw)
 ### Documento 
 
 [Cuaderno de trabajo 1 - semana 8 (1).pptx](https://github.com/a-rodriguez-c/laboratorio-sportapp/files/14625771/Cuaderno.de.trabajo.1.-.semana.8.1.pptx)
@@ -275,7 +274,7 @@ Se presentan imágenes que evidencian usuarios bloqueados debido a fallos en el 
 ***
 ## Conclusiones del Experimento de Seguridad
 
-1. **Efectividad de la táctica de seguridad basada en Token**: El experimento demuestra que la implementación de una táctica de seguridad basada en tokens ha fortalecido el sistema, resistiendo con éxito los ataques de tipo Tampering. Esto sugiere que la estrategia de autenticación mediante tokens JWT es efectiva para controlar el acceso al sistema y protegerlo contra intentos de manipulación maliciosa.
+1. **Efectividad de la táctica de seguridad basada en Token**: El experimento demuestra que la implementación de una táctica de seguridad basada en token ha fortalecido el sistema, resistiendo con éxito los ataques de tipo Tampering. Esto sugiere que la estrategia de autenticación mediante token JWT es efectiva para controlar el acceso al sistema y protegerlo contra intentos de manipulación maliciosa.
 
 2. **Importancia del componente API Gateway**: El componente API Gateway juega un papel crucial en la arquitectura del sistema, ya que actúa como la puerta de entrada al sistema. La implementación de lógica de autenticación en el API Gateway ha demostrado ser efectiva para controlar el acceso a los microservicios y detectar actividades sospechosas, como los ataques de suplantación de identidad.
 
