@@ -13,12 +13,21 @@
 ### Vista de despliegue
 ![image](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/142359247/373078a4-0a6d-4d00-8627-56cb8c7bfade)
 
-
+| Estilos de Arquitectura asociados al experimento| Análisis (Atributos de calidad que favorece y desfavorece)| 
+|----------|----------|
+| Mantenemos el estilo de arquitectura basada en microservicios y comunicación asíncrona para este experimento.   | Desfavorece los escenarios de calidad de seguridad debido a que cada microservicio se puede convertir en un vector de ataque. - Desfavorece la implementación de mecanismos de autenticación y autorización debido a que se requiere mucho más trabajo la implementación en cada microservicio. - Favorece el aislamiento de recursos comprometidos o aislados ya que este estilo permite componentes independientes y fácilmente remplazables. - Favorece la integridad de la información debido a que cada microservicio de nuestro sistema cuenta con su propia base de datos, por tanto si un recurso se ve comprometido puede evitarse que se altere el resto de información.  | 
+***
 ### Razonamiento sobre las principales decisiones de arquitectura tomadas en este modelo
 
 Se aplico la táctica de Seguridad Resistir ataques – separando entidades: Separando y manejando diferentes fuentes de datos y unidades de procesamiento en este caso los microservicios en diferentes espacios de ejecución (componente usuario) y diferentes
 contenedores, con esto se puede aislar en caso de ataque el componente y evitar así que se
 propague el daño causado por mismo.
+
+| Hipótesis de diseño ||
+|----------|----------|
+| Punto de sensibilidad   | - La decisión de utilizar el componente API Gateway que se muestra en nuestra vista funcional para el control de acceso es el mayor punto de sensibilidad que deseamos probar; por que permitirá identificar si se logra controlar el acceso a los recursos de todos los microservicios de nuestro sistema haciendo frente a modelos de ataque de confidencialidad, enfocando este experimento a validar como nuestro sistema hace frente a ataques de suplantación y elevación de privilegios.- Por tanto este microservicio debe tener registro del tráfico en el sistema, corroborar accesos validando las reglas de autenticación que planteamos y apoyarse en el autenticador para asegurar la comunicación con los demás microservicios, logrando así cumplir con el requisito de calidad asociado. | 
+| Historia de arquitectura asociada  | HU1 Como usuario registrado en SportApp, cuando quiero ingresar al sistema quiero que este limite la cantidad de intentos para acceder a mi cuenta para evitar que exista el riesgo de descifrar mi contraseña. Esto debe suceder 100% de las veces.  |
+| Nivel de incertidumbre  | Tenemos un nivel de incertidumbre alto, sobre utilizar el componente API Gateway como puerta de entrada a nuestro sistema, por que en el diseño aun no es claro si este componente puede ser remplazado en caso de verse alterado por un intruso y si ademas puede manejar todo el tráfico no autorizado que busca corromper el sistema. - Ademas se debe mencionar que este componente centralizador será quien se va a comunicar con el autenticador y es indispensable que pueda soportar el tráfico en caso de un ataque DOS.  |
 ***
 # Experimento 
 Validación de la limitación de intentos de acceso en SportApp
@@ -32,6 +41,15 @@ Analizar el sistema anteriormente diseñado para observar el comportamiento de e
 3. Se espera que los mensajes adulterados sean identificados por parte del sistema para tomar acción sobre la fuente que haya sido corrupta.
 4. Se requiere que haya registro del tráfico del sistema antes de la falla, que presenten las acciones de los
 usuarios para ser análizados posteriormente.
+
+
+| Tácticas de Arquitectura asociadas al experimento | Descripción| 
+|----------|----------|
+| Táctica para detectar ataques mediante verificación de integridad de los mensajes.   | Se espera que la integración de tecnologías como JWT en nuestro sistema permita que se verifique que el tráfico entre componentes de nuestro sistema no sean alterados por intrusos. | 
+| Táctica para resistencia de ataques mediante la autenticación de actores. | Se contempla que el sistema cuente con su mecanísmo de autenticación mediante el componente autenticador planteado en la vista funcional, que facilite corroborar los actores válidos de nuestro sistema.  | 
+| Táctica de reacción a los ataques mediante la revocación de acceso. | Se espera que nuestro sistema tenga la capacidad de bloquear o revocar de manera definitiva acceso a actores del sistema que se muestren comprometidos ya sean usuarios como otros componentes del sistema. Tener en cuenta que esta acción puede ser manual o automática, pero el resultado es denegar al actor la comunicación. | 
+
+
 ### Recursos requeridos
 * Flask (Python)
 * Docker (Herramienta Despliegue)
@@ -56,6 +74,7 @@ usuarios para ser análizados posteriormente.
 | Locust | Tests sobre varios endpoints simultáneamente y establecer la carga prevista sobre cada endpoint | Python |
 | Token | Proporciona y valida tokens de acceso para autenticación | Flask |
 ***
+
 # Documentacion 
 ### ApiGateway
 
@@ -75,7 +94,11 @@ micros = ['localhost:8081', 'localhost:8082', 'localhost:8083', 'localhost:8084'
 
 blacklist = set()
 ips_tries = {}
+``````
+### ApiGateway  - Conector revocar acceso
 
+Es un módulo/función dentro del componente que permite revocar acceso de actores del sistema.
+``````
 
 def blacklisted(ip, reason):
     if ip in blacklist:
@@ -112,6 +135,10 @@ def get_user_role(username):
         logger.warning(f'Error al obtener el rol del usuario: {e}')
         return None
 
+``````
+### ApiGateway  - Conector de autenticación
+Es un módulo/función dentro del componente Autenticador que permite validar la identidad de los actores del sistema.
+``````
 
 def middleware_authentication():
     logger.info("middleware_authentication")
@@ -139,7 +166,11 @@ def middleware_authentication():
 
         logger.warning(f'cliente IP: {ip_address} - error al decodificar token: {e}')
         return jsonify({"mensaje": "usuario no autorizado"}), 403
+``````
+### ApiGateway  - Conector lógico de routing
+Es un módulo/función dentro del componente del API Gateway que permite enrutar el tráfico después de validar su identidad por medio del JWT y del autenticador
 
+``````
 
 def middleware_authorization():
     logger.info("middleware_authorization")
