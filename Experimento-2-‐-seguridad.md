@@ -269,7 +269,8 @@ Se presentan imágenes que evidencian usuarios bloqueados debido a fallos en el 
 [Video Demo](https://www.youtube.com/watch?v=Wnk1_HzoCAw)
 ### Documento 
 
-[Cuaderno de trabajo 1 - semana 8 (1).pptx](https://github.com/a-rodriguez-c/laboratorio-sportapp/files/14625771/Cuaderno.de.trabajo.1.-.semana.8.1.pptx)
+[Experimento semana 8.pptx](https://github.com/a-rodriguez-c/laboratorio-sportapp/files/14625945/Experimento.semana.8.pptx)
+
 
 ***
 ## Conclusiones del Experimento de Seguridad
