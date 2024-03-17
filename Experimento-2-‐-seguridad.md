@@ -30,7 +30,6 @@ propague el daño causado por mismo.
 | Nivel de incertidumbre  | Tenemos un nivel de incertidumbre alto, sobre utilizar el componente API Gateway como puerta de entrada a nuestro sistema, por que en el diseño aun no es claro si este componente puede ser remplazado en caso de verse alterado por un intruso y si ademas puede manejar todo el tráfico no autorizado que busca corromper el sistema. - Ademas se debe mencionar que este componente centralizador será quien se va a comunicar con el autenticador y es indispensable que pueda soportar el tráfico en caso de un ataque DOS.  |
 ***
 # Experimento 
-Validación de la limitación de intentos de acceso en SportApp
 
 ### Propósito del experimento:
 Analizar el sistema anteriormente diseñado para observar el comportamiento de este cuando se le ha implementado un táctica de seguridad basa en tokens para el control de accesos y esta siendo expuesta a ataques tipo Tampering donde se alteran los mensajes que buscan escalar privilegios.
@@ -49,7 +48,7 @@ usuarios para ser análizados posteriormente.
 | Táctica para resistencia de ataques mediante la autenticación de actores. | Se contempla que el sistema cuente con su mecanísmo de autenticación mediante el componente autenticador planteado en la vista funcional, que facilite corroborar los actores válidos de nuestro sistema.  | 
 | Táctica de reacción a los ataques mediante la revocación de acceso. | Se espera que nuestro sistema tenga la capacidad de bloquear o revocar de manera definitiva acceso a actores del sistema que se muestren comprometidos ya sean usuarios como otros componentes del sistema. Tener en cuenta que esta acción puede ser manual o automática, pero el resultado es denegar al actor la comunicación. | 
 
-
+***
 ### Recursos requeridos
 * Flask (Python)
 * Docker (Herramienta Despliegue)
@@ -246,27 +245,9 @@ if __name__ == '__main__':
 ``````
 
 ***
-## Pruebas y resultados 
-Para la validacion de la hipotesis de la arquitectura de microservicios realizada se implemento la herramienta Load Generator el cual es un sistema que se utiliza para simular la carga para realizar pruebas de rendimiento. 
 
-Se realizaron pruebas que fueron de 1 a 10.000 peticiones y se lograron los siguientes resultados 
 
-### Desafíos de escalabilidad
-Se ha identificado un desafío en la escalabilidad del sistema, ya que no se lograron los resultados esperados en términos de rendimiento bajo cargas de trabajo elevadas.
-
-### Fallas de conexión
-Se han experimentado fallas de conexión debido a la capacidad limitada del sistema, lo que ha llevado a un porcentaje de fallos cercano al 10%.
-
-Intentamos simular hasta 10,000 usuarios simultáneos, pero no alcanzamos los 600,000 eventos por segundo que esperábamos. Lo cual indica que nuestro Sistema  no está escalando como esperábamos en el entorno de laboratorio.
-![WhatsApp Image 2024-02-25 at 8 52 10 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/ce1d9065-4c57-425f-82e5-650f7abc6f89)
-
-![WhatsApp Image 2024-02-25 at 8 51 58 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/9e828e3e-6508-445f-862a-e9bfa1dc59a9)
-
-![WhatsApp Image 2024-02-25 at 7 58 53 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/1c2e8f98-7338-4541-a71e-e534763df3bc)
-
-![WhatsApp Image 2024-02-25 at 8 02 28 PM](https://github.com/a-rodriguez-c/laboratorio-sportapp/assets/139194961/76446e50-835f-44d3-befe-360e0a9d972d)
-
-### Análisis del Sistema con táctica de seguridad basada en Tocken
+### Análisis del Sistema con táctica de seguridad basada en Token
 
 Durante el experimento se obtuvieron los siguientes resultados: 
 
@@ -285,7 +266,7 @@ Se presentan imágenes que evidencian usuarios bloqueados debido a fallos en el 
 
 ***
 ### Video demostracion de experimento 
-[Video de Experimento] https://www.youtube.com/watch?v=Wnk1_HzoCAw 
+[https://www.youtube.com/watch?v=Wnk1_HzoCAw ](Video Demo)
 
 ### Documento 
 
